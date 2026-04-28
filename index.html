@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ King Trading — لوحة الأدوات المتقدمة</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-sha256/0.9.0/sha256.min.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-deep:    #030712;
+  --bg-mid:     #0a0f1e;
+  --bg-panel:   #0d1526;
+  --glass-bg:   rgba(255,255,255,0.04);
+  --glass-bdr:  rgba(255,255,255,0.08);
+  --glass-hover:rgba(255,255,255,0.07);
+  --accent-blue:#3b82f6;
+  --accent-cyan:#06b6d4;
+  --accent-emerald:#10b981;
+  --accent-violet:#8b5cf6;
+  --accent-pink:#ec4899;
+  --accent-amber:#f59e0b;
+  --accent-red:  #ef4444;
+  --text-primary:#f0f4ff;
+  --text-secondary:#94a3b8;
+  --text-muted:  #475569;
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   20px;
+  --radius-xl:   28px;
+  --shadow-glow: 0 0 40px rgba(59,130,246,0.15);
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* === BACKGROUND EFFECTS === */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(59,130,246,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(139,92,246,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(6,182,212,0.03) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* GRID PATTERN */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* === LAYOUT === */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* === SIDEBAR === */
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 14px;
+  background: rgba(10,15,30,0.8);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-left: 1px solid var(--glass-bdr);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59,130,246,0.3) transparent;
+}
+
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(59,130,246,0.3); border-radius: 4px; }
+
+/* LOGO */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 10px 20px;
+  border-bottom: 1px solid var(--glass-bdr);
+  margin-bottom: 8px;
+}
+
+.logo-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 20px rgba(59,130,246,0.4);
+  flex-shrink: 0;
+}
+
+.logo-text h2 { font-size: 16px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+.logo-text p  { font-size: 11px; color: var(--text-muted); }
+
+/* NAV ITEMS */
+.nav-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 12px 12px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: 'Tajawal', sans-serif;
+  text-align: right;
+  width: 100%;
+}
+
+.nav-item:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-bdr);
+  color: var(--text-primary);
+  transform: translateX(-2px);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.15));
+  border-color: rgba(59,130,246,0.4);
+  color: #93c5fd;
+  box-shadow: 0 0 16px rgba(59,130,246,0.15), inset 0 0 16px rgba(59,130,246,0.05);
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  right: 0; top: 25%; bottom: 25%;
+  width: 3px;
+  background: var(--accent-blue);
+  border-radius: 3px 0 0 3px;
+}
+
+.nav-emoji { font-size: 17px; flex-shrink: 0; }
+.nav-badge {
+  margin-right: auto;
+  background: rgba(59,130,246,0.2);
+  color: #93c5fd;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  border: 1px solid rgba(59,130,246,0.3);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 10px 4px;
+  border-top: 1px solid var(--glass-bdr);
+  text-align: center;
+}
+.sidebar-footer a {
+  color: var(--accent-blue);
+  font-size: 12px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.sidebar-footer a:hover { color: #93c5fd; }
+
+/* === MAIN CONTENT === */
+.main-content {
+  flex: 1;
+  padding: 28px 32px;
+  overflow: auto;
+  min-width: 0;
+}
+
+/* === TOOL PANELS === */
+.tool-panel {
+  display: none;
+  animation: panelIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards;
+  max-width: 900px;
+}
+.tool-panel.active { display: block; }
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === GLASS CARD === */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-bdr);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+}
+
+.glass-card-sm {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-bdr);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+/* TOOL HEADER */
+.tool-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.tool-icon-wrap {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.tool-icon-wrap::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  pointer-events: none;
+}
+
+.tool-title { font-size: 22px; font-weight: 800; color: var(--text-primary); }
+.tool-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+/* === INPUTS === */
+.glass-input {
+  width: 100%;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--glass-bdr);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  color: var(--text-primary);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.glass-input:focus {
+  border-color: rgba(59,130,246,0.5);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1), 0 0 20px rgba(59,130,246,0.1);
+  background: rgba(0,0,0,0.4);
+}
+
+.glass-input::placeholder { color: var(--text-muted); }
+
+textarea.glass-input {
+  resize: vertical;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+select.glass-input { cursor: pointer; }
+
+.input-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.input-group { margin-bottom: 18px; }
+
+/* === BUTTONS === */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--radius-md);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.2s;
+}
+
+.btn:hover::before { background: rgba(255,255,255,0.08); }
+.btn:active { transform: scale(0.97); }
+
+.btn-blue {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  box-shadow: 0 4px 16px rgba(59,130,246,0.3);
+}
+.btn-blue:hover { box-shadow: 0 6px 24px rgba(59,130,246,0.5); transform: translateY(-1px); }
+
+.btn-cyan {
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  color: white;
+  box-shadow: 0 4px 16px rgba(6,182,212,0.3);
+}
+
+.btn-emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+}
+.btn-emerald:hover { box-shadow: 0 6px 24px rgba(16,185,129,0.5); transform: translateY(-1px); }
+
+.btn-violet {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  color: white;
+  box-shadow: 0 4px 16px rgba(139,92,246,0.3);
+}
+.btn-violet:hover { box-shadow: 0 6px 24px rgba(139,92,246,0.5); transform: translateY(-1px); }
+
+.btn-pink {
+  background: linear-gradient(135deg, #ec4899, #db2777);
+  color: white;
+  box-shadow: 0 4px 16px rgba(236,72,153,0.3);
+}
+
+.btn-amber {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0a0f1e;
+  box-shadow: 0 4px 16px rgba(245,158,11,0.3);
+}
+
+.btn-red {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  box-shadow: 0 4px 16px rgba(239,68,68,0.3);
+}
+
+.btn-ghost {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bdr);
+  color: var(--text-secondary);
+}
+.btn-ghost:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.15); }
+
+.btn-lg { padding: 14px 28px; font-size: 16px; border-radius: var(--radius-lg); }
+.btn-sm { padding: 8px 16px; font-size: 12px; border-radius: var(--radius-sm); }
+.btn-full { width: 100%; }
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* === STATS GRID === */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--glass-bdr);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.stat-card.blue::before   { background: var(--accent-blue); }
+.stat-card.emerald::before { background: var(--accent-emerald); }
+.stat-card.red::before    { background: var(--accent-red); }
+.stat-card.amber::before  { background: var(--accent-amber); }
+.stat-card.violet::before { background: var(--accent-violet); }
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* === WELCOME SCREEN === */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  text-align: center;
+}
+
+.welcome-logo {
+  width: 80px; height: 80px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 28px;
+  box-shadow: 0 0 60px rgba(59,130,246,0.4), 0 0 120px rgba(139,92,246,0.2);
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%       { transform: translateY(-10px); }
+}
+
+.welcome h1 {
+  font-size: 32px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #93c5fd, #c4b5fd, #f9a8d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12px;
+}
+
+.welcome p { color: var(--text-secondary); font-size: 16px; margin-bottom: 40px; }
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.feature-card {
+  glass-card-sm: '';
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bdr);
+  border-radius: var(--radius-lg);
+  padding: 20px 12px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.feature-card:hover {
+  border-color: rgba(59,130,246,0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+}
+
+.feature-card .icon { font-size: 28px; margin-bottom: 8px; }
+.feature-card .label { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+
+/* === SEPARATOR === */
+.divider {
+  height: 1px;
+  background: var(--glass-bdr);
+  margin: 22px 0;
+}
+
+/* === BADGE === */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.badge-blue   { background: rgba(59,130,246,0.15); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+.badge-green  { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+.badge-red    { background: rgba(239,68,68,0.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+.badge-amber  { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+.badge-violet { background: rgba(139,92,246,0.15); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+
+/* === TOAST === */
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: rgba(15,23,42,0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-bdr);
+  border-radius: 50px;
+  padding: 12px 24px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#toast.success { border-color: rgba(16,185,129,0.4); }
+#toast.error   { border-color: rgba(239,68,68,0.4); }
+#toast.info    { border-color: rgba(59,130,246,0.4); }
+
+/* === MODAL === */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.25s ease;
+}
+.modal-overlay.active { opacity: 1; visibility: visible; }
+
+.modal-box {
+  background: #0d1526;
+  border: 1px solid rgba(59,130,246,0.3);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  max-width: 540px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  transform: scale(0.92) translateY(20px);
+  transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+}
+.modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
+
+/* === TOOL 4: SIGNAL PROCESSOR === */
+.signal-display {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(59,130,246,0.3);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.signal-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: #93c5fd;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+
+.signal-meta { font-size: 12px; color: var(--text-muted); }
+
+.result-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.result-btn {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+  font-family: 'Tajawal', sans-serif;
+}
+.result-btn:active { transform: scale(0.93); }
+
+.win2-btn  { background: linear-gradient(135deg, #84cc16,#65a30d); color: white; box-shadow: 0 4px 16px rgba(132,204,22,0.3); }
+.win1-btn  { background: linear-gradient(135deg, #10b981,#059669); color: white; box-shadow: 0 4px 16px rgba(16,185,129,0.3); }
+.win0-btn  { background: linear-gradient(135deg, #06b6d4,#0891b2); color: white; box-shadow: 0 4px 16px rgba(6,182,212,0.3); }
+.dt-btn    { background: linear-gradient(135deg, #ef4444,#dc2626); color: white; box-shadow: 0 4px 16px rgba(239,68,68,0.3); }
+.loss-btn  { background: rgba(55,65,81,0.8); border: 1px solid var(--glass-bdr); color: #d1d5db; }
+.skip-btn  { background: linear-gradient(135deg, #f59e0b,#d97706); color: #0a0f1e; box-shadow: 0 4px 16px rgba(245,158,11,0.3); }
+.ut-btn    { background: linear-gradient(135deg, #22c55e,#16a34a); color: white; box-shadow: 0 4px 16px rgba(34,197,94,0.4); }
+
+/* === STRATEGY CARDS === */
+.strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.strategy-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bdr);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  transition: all 0.2s ease;
+}
+
+.strategy-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+.strategy-card.rank-1 { border-color: rgba(34,197,94,0.5); box-shadow: 0 0 24px rgba(34,197,94,0.15); }
+.strategy-card.rank-2 { border-color: rgba(234,179,8,0.5); box-shadow: 0 0 24px rgba(234,179,8,0.1); }
+.strategy-card.rank-3 { border-color: rgba(249,115,22,0.4); box-shadow: 0 0 24px rgba(249,115,22,0.1); }
+
+/* === WEEKLY REPORT TABLE === */
+.report-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  font-size: 13px;
+}
+
+.report-table th {
+  background: rgba(0,0,0,0.3);
+  padding: 12px 10px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.report-table th:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.report-table th:last-child  { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
+.report-table td {
+  background: rgba(255,255,255,0.02);
+  padding: 11px 10px;
+  text-align: center;
+  border-top: 1px solid rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.report-table td:first-child { border-right: 1px solid rgba(255,255,255,0.03); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.report-table td:last-child  { border-left: 1px solid rgba(255,255,255,0.03);  border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+
+.report-table tr.best-row td { background: rgba(34,197,94,0.08); color: #6ee7b7; }
+
+.report-table tfoot td {
+  background: rgba(245,158,11,0.08);
+  color: #fcd34d;
+  font-weight: 700;
+  border-top: 1px solid rgba(245,158,11,0.2);
+}
+
+/* === PROGRESS BAR === */
+.progress-wrap {
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet));
+  transition: width 0.5s ease;
+}
+
+/* === REMINDER BANNER === */
+.reminder-banner {
+  background: linear-gradient(90deg, rgba(245,158,11,0.15), rgba(239,68,68,0.1), rgba(245,158,11,0.15));
+  border-bottom: 1px solid rgba(245,158,11,0.3);
+  padding: 10px 20px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fcd34d;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+/* === FEEDBACK POPUP === */
+#feedback-popup {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 9998;
+  font-size: 60px;
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+#feedback-popup.pop { transform: translate(-50%, -50%) scale(1.4); }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* === SECTION TITLE === */
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--glass-bdr);
+}
+
+/* === TABS === */
+.tab-group {
+  display: flex;
+  background: rgba(0,0,0,0.25);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Tajawal', sans-serif;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: var(--accent-blue);
+  color: white;
+  box-shadow: 0 2px 8px rgba(59,130,246,0.3);
+}
+
+/* === MOBILE TOPBAR === */
+.mobile-topbar {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: rgba(8,12,28,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-bdr);
+  z-index: 9996;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.mobile-topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mobile-topbar-logo .logo-icon {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.mobile-topbar-logo span {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.hamburger-btn {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bdr);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0;
+}
+
+.hamburger-btn:active { transform: scale(0.93); }
+
+.hamburger-btn span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+.hamburger-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger-btn.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* === SIDEBAR OVERLAY === */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 9990;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  display: none;
+}
+
+.sidebar-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .mobile-topbar { display: flex; }
+  .sidebar-overlay { display: block; }         /* تفعيل الـ overlay على الموبايل */
+
+  .app-layout {
+    flex-direction: column;
+    padding-top: 56px;
+  }
+
+  /* Sidebar: slide in from LEFT (RTL page — sidebar is on right visually but left in DOM flow) */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;              /* RTL: sidebar يجي من الشمال */
+    right: auto;
+    width: 270px;
+    height: 100dvh;
+    height: 100vh;
+    z-index: 9995;
+    transform: translateX(-100%);   /* مخفي لليسار */
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 4px 0 32px rgba(0,0,0,0.6);
+    border-left: none;
+    border-right: 1px solid rgba(59,130,246,0.25);
+    border-radius: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    padding: 16px 12px 80px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .glass-card { padding: 16px; border-radius: 16px; }
+  .tool-panel { max-width: 100%; }
+
+  .tool-title    { font-size: 17px; }
+  .tool-subtitle { font-size: 12px; }
+  .tool-icon-wrap { width: 40px; height: 40px; font-size: 18px; }
+  .tool-header { gap: 12px; margin-bottom: 20px; }
+
+  .stats-grid { grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 16px; }
+  .stat-value { font-size: 22px; }
+  .stat-label { font-size: 10px; }
+
+  .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 12px; }
+
+  .btn { padding: 11px 16px; font-size: 13px; }
+  .btn-lg { padding: 13px 18px; font-size: 14px; }
+  .btn-group { flex-direction: column; gap: 8px; }
+  .btn-group .btn { width: 100%; justify-content: center; }
+
+  .feature-grid { grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .feature-card { padding: 12px 6px; }
+  .feature-card .icon { font-size: 20px; margin-bottom: 4px; }
+  .feature-card .label { font-size: 9px; }
+
+  .welcome { min-height: 60vh; padding: 20px 0; }
+  .welcome h1 { font-size: 20px; margin-bottom: 8px; }
+  .welcome p  { font-size: 12px; margin-bottom: 24px; }
+  .welcome-logo { width: 60px; height: 60px; font-size: 26px; margin-bottom: 16px; }
+
+  .signal-display { padding: 16px; }
+  .signal-text { font-size: 15px; }
+  .result-buttons { gap: 8px; }
+  .result-btn { padding: 14px 8px; font-size: 16px; border-radius: 12px; }
+
+  .strategy-grid { grid-template-columns: 1fr; }
+
+  .section-title { font-size: 10px; }
+  .divider { margin: 14px 0; }
+
+  .modal-box { padding: 20px; margin: 12px; }
+
+  /* Report table scroll */
+  .report-table { font-size: 11px; }
+  .report-table th, .report-table td { padding: 8px 6px; }
+
+  /* nav items full width on sidebar */
+  .nav-item { font-size: 13px; padding: 11px 12px; }
+}
+
+@media (max-width: 380px) {
+  .feature-grid { grid-template-columns: repeat(2,1fr); }
+  .stats-grid   { grid-template-columns: 1fr 1fr; }
+  .glass-card   { padding: 12px; }
+  .btn          { font-size: 12px; padding: 10px 12px; }
+}
+
+/* === PULSE === */
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+.pulse { animation: pulse-dot 2s infinite; }
+
+/* === GLOW TEXT === */
+.glow-text {
+  background: linear-gradient(135deg, #93c5fd, #c4b5fd);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* === GRID 2 & 3 === */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+#tool4-resultFeedback {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%) scale(0);
+  z-index: 9997;
+  font-size: 72px;
+  pointer-events: none;
+  transition: all 0.2s cubic-bezier(0.175,0.885,0.32,1.275);
+  filter: drop-shadow(0 0 20px currentColor);
+}
+#tool4-resultFeedback.show { transform: translate(-50%,-50%) scale(1.4); }
+</style>
+</head>
+<body>
+
+<!-- Reminder Banner -->
+<div id="reminder-banner" class="reminder-banner" style="display:none;">
+  <span class="pulse">🔔</span>  تذكير: لا تنسى نشر الإشارات المجانية اليوم!  <span class="pulse">🔔</span>
+</div>
+
+<!-- Mobile Topbar -->
+<div class="mobile-topbar">
+  <div class="mobile-topbar-logo">
+    <div class="logo-icon">⚡</div>
+    <span>King Trading</span>
+  </div>
+  <button class="hamburger-btn" id="hamburger-btn" onclick="toggleSidebar()" aria-label="القائمة">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div class="app-layout">
+
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text">
+        <h2>King Trading</h2>
+        <p>لوحة الأدوات 3.0</p>
+      </div>
+    </div>
+
+    <div class="nav-group-label">التداول</div>
+    <button class="nav-item" id="nav-tool1" onclick="showTool('tool1')">
+      <span class="nav-emoji">📊</span> صفقات 15 دقيقة
+      <span class="nav-badge">M15</span>
+    </button>
+    <button class="nav-item" id="nav-tool2" onclick="showTool('tool2')">
+      <span class="nav-emoji">⏱️</span> صفقات 5 دقائق
+      <span class="nav-badge">M5</span>
+    </button>
+    <button class="nav-item" id="nav-tool7" onclick="showTool('tool7')">
+      <span class="nav-emoji">⚡</span> مولد إشارات 1 دقيقة
+      <span class="nav-badge">M1</span>
+    </button>
+    <button class="nav-item" id="nav-tool10" onclick="showTool('tool10')">
+      <span class="nav-emoji">🔀</span> محول الإشارات
+    </button>
+
+    <div class="nav-group-label" style="margin-top:8px;">التحليل والتقارير</div>
+    <button class="nav-item" id="nav-tool3" onclick="showTool('tool3')">
+      <span class="nav-emoji">📈</span> تقرير نتائج الإشارات
+    </button>
+    <button class="nav-item" id="nav-tool4" onclick="showTool('tool4')">
+      <span class="nav-emoji">🔄</span> معالج الإشارات المجمع
+    </button>
+    <button class="nav-item" id="nav-tool5" onclick="showTool('tool5')">
+      <span class="nav-emoji">✅</span> تنقية صفقات النجاح
+    </button>
+    <button class="nav-item" id="nav-tool6" onclick="showTool('tool6')">
+      <span class="nav-emoji">🎯</span> محلل الاستراتيجيات
+    </button>
+
+
+    <div class="nav-group-label" style="margin-top:8px;">الأدوات</div>
+    <button class="nav-item" id="nav-tool9" onclick="showTool('tool9')">
+      <span class="nav-emoji">🔑</span> مولد المفاتيح
+    </button>
+
+    <div class="sidebar-footer">
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">تطوير بواسطة</p>
+      <a href="https://t.me/John_506" target="_blank">@John_506</a>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main-content">
+
+    <!-- Welcome -->
+    <div id="welcome-screen" class="welcome">
+      <div class="welcome-logo">⚡</div>
+      <h1>King Trading Dashboard</h1>
+      <p>جميع أدواتك الاحترافية في مكان واحد — اختر أداة للبدء</p>
+      <div class="feature-grid">
+        <div class="feature-card" onclick="showTool('tool1')"><div class="icon">📊</div><div class="label">صفقات M15</div></div>
+        <div class="feature-card" onclick="showTool('tool2')"><div class="icon">⏱️</div><div class="label">صفقات M5</div></div>
+        <div class="feature-card" onclick="showTool('tool7')"><div class="icon">⚡</div><div class="label">إشارات M1</div></div>
+        <div class="feature-card" onclick="showTool('tool4')"><div class="icon">🔄</div><div class="label">معالج مجمع</div></div>
+        <div class="feature-card" onclick="showTool('tool3')"><div class="icon">📈</div><div class="label">تقرير اليوم</div></div>
+      </div>
+    </div>
+
+    <!-- ===== TOOL 1: M15 ===== -->
+    <div id="tool1-container" class="tool-panel">
+      <div class="glass-card">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(59,130,246,0.3),rgba(37,99,235,0.2));">📊</div>
+          <div>
+            <div class="tool-title">توليد صفقات 15 دقيقة</div>
+            <div class="tool-subtitle">إنشاء إشارات تداول بإطار زمني M15</div>
+          </div>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:20px;">
+          <button class="btn btn-blue btn-lg" onclick="tool1_generate()"><span>🎲</span> توليد الصفقات</button>
+          <button class="btn btn-emerald" onclick="copyTextarea('tool1-output')"><span>📋</span> نسخ النتائج</button>
+          <button class="btn btn-ghost" onclick="clearTextarea('tool1-output')"><span>🗑️</span> مسح</button>
+        </div>
+
+        <div id="tool1-stats" class="stats-grid" style="display:none;">
+          <div class="stat-card blue"><div class="stat-value glow-text" id="t1-count">0</div><div class="stat-label">إجمالي الصفقات</div></div>
+          <div class="stat-card emerald"><div class="stat-value" style="color:#6ee7b7;" id="t1-call">0</div><div class="stat-label">CALL 🟢</div></div>
+          <div class="stat-card red"><div class="stat-value" style="color:#fca5a5;" id="t1-put">0</div><div class="stat-label">PUT 🔴</div></div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">النتائج</label>
+          <textarea id="tool1-output" class="glass-input" rows="16" readonly placeholder="انقر على زر التوليد لبدء الإنشاء..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TOOL 2: M5 ===== -->
+    <div id="tool2-container" class="tool-panel">
+      <div class="glass-card">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(6,182,212,0.3),rgba(8,145,178,0.2));">⏱️</div>
+          <div>
+            <div class="tool-title">توليد صفقات 5 دقائق</div>
+            <div class="tool-subtitle">إنشاء إشارات تداول بإطار زمني M5</div>
+          </div>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:20px;">
+          <button class="btn btn-cyan btn-lg" onclick="tool2_generate()"><span>🎲</span> توليد الصفقات</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="section-title">القائمة الأولى</div>
+            <textarea id="tool2-col1" class="glass-input" rows="14" readonly></textarea>
+            <button class="btn btn-emerald btn-full" style="margin-top:10px;" onclick="copyTextarea('tool2-col1')">📋 نسخ القائمة 1</button>
+          </div>
+          <div>
+            <div class="section-title">القائمة الثانية</div>
+            <textarea id="tool2-col2" class="glass-input" rows="14" readonly></textarea>
+            <button class="btn btn-emerald btn-full" style="margin-top:10px;" onclick="copyTextarea('tool2-col2')">📋 نسخ القائمة 2</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TOOL 3: REPORT ===== -->
+    <div id="tool3-container" class="tool-panel">
+      <div class="glass-card">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(99,102,241,0.3),rgba(79,70,229,0.2));">📈</div>
+          <div>
+            <div class="tool-title">تقرير نتائج الإشارات</div>
+            <div class="tool-subtitle">تحليل سريع ودقيق لنتائج إشارات التداول</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">ألصق الصفقات هنا</label>
+          <textarea id="tool3-input" class="glass-input" rows="8" placeholder="GBPJPY • 09:00 ≈✅
+EURUSD • 10:30 ≈✖️
+USDCAD • 11:15 ≈DT"></textarea>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:24px;">
+          <button class="btn btn-ghost" onclick="pasteClipboard('tool3-input')"><span>📎</span> لصق</button>
+          <button class="btn btn-violet btn-lg" onclick="tool3_generate()"><span>📊</span> توليد التقرير</button>
+          <button class="btn btn-ghost" onclick="clearTextarea('tool3-input')"><span>🗑️</span> مسح</button>
+        </div>
+
+        <div id="tool3-results" style="display:none;">
+          <div class="divider"></div>
+          <div id="tool3-stats" class="stats-grid"></div>
+
+          <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);border-radius:var(--radius-lg);padding:20px;text-align:center;margin-bottom:18px;">
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">نسبة النجاح الإجمالية</div>
+            <div id="tool3-rate" style="font-size:42px;font-weight:900;" class="glow-text">0%</div>
+            <div id="tool3-progress" class="progress-wrap" style="max-width:300px;margin:10px auto 0;"><div class="progress-bar" id="tool3-bar" style="width:0%"></div></div>
+          </div>
+
+          <!-- نص النشر الجاهز بالـ Bold -->
+          <div style="background:rgba(0,0,0,0.2);border:1px solid var(--glass-bdr);border-radius:var(--radius-lg);padding:18px;margin-bottom:14px;">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:1px;margin-bottom:10px;">📋 نص النشر الجاهز</div>
+            <div id="tool3-text-output" style="white-space:pre-wrap;font-family:'Tajawal',sans-serif;font-size:14px;line-height:2;color:#e2e8f0;"></div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-emerald btn-lg" style="flex:1;" onclick="t3_copyText()"><span>📋</span> نسخ نص النشر</button>
+            <button class="btn btn-blue btn-lg" style="flex:1;" onclick="t3_exportImage()"><span>📸</span> تصدير صورة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- كانفاس الصورة المخفي -->
+      <div id="t3-image-canvas" style="position:fixed;left:-9999px;top:0;width:1080px;z-index:-1;"></div>
+    </div>
+
+    <!-- ===== TOOL 4: BATCH PROCESSOR ===== -->
+    <div id="tool4-container" class="tool-panel">
+      <div class="glass-card">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(16,185,129,0.3),rgba(5,150,105,0.2));">🔄</div>
+          <div>
+            <div class="tool-title">معالج الإشارات المجمع</div>
+            <div class="tool-subtitle">تصنيف النتائج بسرعة مع تتبع لحظي</div>
+          </div>
+        </div>
+
+        <!-- Input Section -->
+        <div id="t4-input-section">
+          <div class="input-group">
+            <label class="input-label">الصق قائمة الإشارات (إشارة لكل سطر)</label>
+            <textarea id="tool4-input" class="glass-input" rows="8" placeholder="EURUSD • 20:45 ≈
+GBPJPY • 21:00 ≈
+USDCAD • 21:15 ≈"></textarea>
+          </div>
+          <button class="btn btn-emerald btn-full btn-lg" onclick="tool4_load()">📥 تحميل وبدء المعالجة</button>
+        </div>
+
+        <!-- Processing Section -->
+        <div id="t4-process-section" style="display:none;">
+          <div class="signal-display">
+            <div class="signal-meta" id="t4-pair-info">—</div>
+            <div class="signal-text" id="t4-signal-text">—</div>
+            <div class="signal-meta">الإشارة <span id="t4-index">0</span> من <span id="t4-total">0</span></div>
+          </div>
+
+          <!-- UT big button -->
+          <button class="btn ut-btn btn-full" style="font-size:22px;font-weight:900;padding:18px;margin-bottom:12px;border-radius:var(--radius-lg);" onclick="t4_apply('UT')">UT</button>
+
+          <!-- Result buttons -->
+          <div class="result-buttons">
+            <button class="result-btn win2-btn" onclick="t4_apply('✅²')">✅²</button>
+            <button class="result-btn win1-btn" onclick="t4_apply('✅¹')">✅¹</button>
+            <button class="result-btn win0-btn" onclick="t4_apply('✅')">✅</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+            <button class="result-btn dt-btn" style="font-size:20px;" onclick="t4_apply('DT')">DT</button>
+            <button class="result-btn loss-btn" style="font-size:20px;" onclick="t4_apply('✖️')">✖️</button>
+          </div>
+
+          <button class="btn btn-amber btn-full" style="font-size:16px;" onclick="t4_skip()">⏭ تخطي / يدوي</button>
+        </div>
+
+        <!-- Running log -->
+        <div id="t4-log-section" style="display:none;margin-top:20px;">
+          <div class="divider"></div>
+          <div class="section-title">السجل الحي</div>
+          <div id="t4-running-stats" class="stats-grid"></div>
+          <textarea id="t4-log-textarea" class="glass-input" rows="6" readonly></textarea>
+          <button class="btn btn-violet btn-full" style="margin-top:10px;" onclick="copyTextarea('t4-log-textarea')">📋 نسخ السجل</button>
+        </div>
+
+        <!-- Final report -->
+        <div id="t4-final-section" style="display:none;margin-top:20px;">
+          <div class="divider"></div>
+          <div style="text-align:center;padding:20px 0;">
+            <div style="font-size:40px;margin-bottom:8px;">🎉</div>
+            <div style="font-size:16px;color:var(--text-secondary);margin-bottom:4px;">نسبة النجاح النهائية</div>
+            <div id="t4-final-rate" style="font-size:52px;font-weight:900;" class="glow-text">0%</div>
+          </div>
+          <textarea id="t4-final-textarea" class="glass-input" rows="10" readonly></textarea>
+          <div class="btn-group" style="margin-top:12px;">
+            <button class="btn btn-blue" onclick="copyTextarea('t4-final-textarea')">📋 نسخ التقرير</button>
+            <button class="btn btn-red" onclick="tool4_reset()">🔄 إعادة تعيين</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal -->
+      <div id="t4-modal" class="modal-overlay">
+        <div class="modal-box">
+          <h3 id="t4-modal-title" style="font-size:18px;font-weight:800;margin-bottom:12px;"></h3>
+          <p id="t4-modal-body" style="color:var(--text-secondary);margin-bottom:20px;"></p>
+          <button class="btn btn-blue btn-full" onclick="document.getElementById('t4-modal').classList.remove('active')">حسناً</button>
+        </div>
+      </div>
+      <div id="tool4-resultFeedback"></div>
+    </div>
+
+    <!-- ===== TOOL 5: FILTER ===== -->
+    <div id="tool5-container" class="tool-panel">
+      <div class="glass-card">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(16,185,129,0.3),rgba(5,150,105,0.2));">✅</div>
+          <div>
+            <div class="tool-title">تنقية صفقات النجاح ✅¹</div>
+            <div class="tool-subtitle">استخلاص الصفقات الناجحة بتنسيق احترافي</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">ألصق بيانات الصفقات</label>
+          <textarea id="tool5-input" class="glass-input" rows="8" placeholder="08:55 - EURUSD - CALL ✅¹
+M5 USDCAD 01:00 PUT ✅
+01:10 AUDJPY PUT ✅ ¹"></textarea>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:22px;">
+          <button class="btn btn-ghost" onclick="pasteClipboard('tool5-input')"><span>📎</span> لصق</button>
+          <button class="btn btn-ghost" onclick="clearTextarea('tool5-input')"><span>🗑️</span> مسح</button>
+        </div>
+
+        <div class="grid-2">
+          <div style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius-lg);padding:18px;">
+            <div style="font-weight:700;color:#6ee7b7;margin-bottom:14px;font-size:14px;">🌟 تنسيق مع +5 ساعات</div>
+            <button class="btn btn-emerald btn-full" onclick="tool5_filterFormatted()" style="margin-bottom:12px;">🔍 تنقية وتنسيق</button>
+            <div id="tool5-out1-wrap" style="display:none;">
+              <textarea id="tool5-out1" class="glass-input" rows="8" readonly></textarea>
+              <button class="btn btn-blue btn-full" style="margin-top:8px;" onclick="copyTextarea('tool5-out1')">📋 نسخ</button>
+            </div>
+          </div>
+          <div style="background:rgba(59,130,246,0.05);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius-lg);padding:18px;">
+            <div style="font-weight:700;color:#93c5fd;margin-bottom:14px;font-size:14px;">📄 الصيغة الأصلية</div>
+            <button class="btn btn-blue btn-full" onclick="tool5_filterSimple()" style="margin-bottom:12px;">🔍 تنقية بسيطة</button>
+            <div id="tool5-out2-wrap" style="display:none;">
+              <textarea id="tool5-out2" class="glass-input" rows="8" readonly></textarea>
+              <button class="btn btn-blue btn-full" style="margin-top:8px;" onclick="copyTextarea('tool5-out2')">📋 نسخ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TOOL 6: STRATEGY ANALYZER ===== -->
+    <div id="tool6-container" class="tool-panel">
+      <div class="glass-card">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(139,92,246,0.3),rgba(124,58,237,0.2));">🎯</div>
+          <div>
+            <div class="tool-title">محلل استراتيجيات الإشارات</div>
+            <div class="tool-subtitle">تحليل متقدم لأداء كل استراتيجية</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">تحميل ملفات نصية</label>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <input type="file" id="tool6-file" multiple accept=".txt" class="glass-input" style="flex:1;padding:8px 12px;cursor:pointer;">
+            <button class="btn btn-emerald" onclick="tool6_loadFiles()">📥 تحميل</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">أو ألصق الإشارات مباشرة</label>
+          <textarea id="tool6-input" class="glass-input" rows="8" placeholder="EURUSD • 09:00 ≈✅
+GBPJPY • 09:40 ≈✖️
+USDCAD • 10:10 ≈✅¹"></textarea>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:22px;">
+          <button class="btn btn-violet btn-lg" onclick="tool6_analyze()"><span>🚀</span> تحليل الاستراتيجيات</button>
+          <button class="btn btn-ghost" onclick="pasteClipboard('tool6-input')"><span>📎</span> لصق</button>
+        </div>
+
+        <div id="tool6-msg" style="display:none;padding:12px 18px;border-radius:var(--radius-md);text-align:center;font-weight:700;margin-bottom:18px;"></div>
+
+        <div id="tool6-results" style="display:none;">
+          <div class="divider"></div>
+          <div class="section-title">نتائج التحليل</div>
+          <div id="tool6-grid" class="strategy-grid"></div>
+        </div>
+      </div>
+
+      <div id="tool6-modal" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="modal-box">
+          <h3 id="tool6-modal-title" style="font-size:16px;font-weight:800;margin-bottom:14px;font-family:'JetBrains Mono',monospace;"></h3>
+          <div id="tool6-modal-body"></div>
+          <button class="btn btn-ghost btn-full" style="margin-top:14px;" onclick="document.getElementById('tool6-modal').classList.remove('active')">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TOOL 7: M1 GENERATOR ===== -->
+    <div id="tool7-container" class="tool-panel">
+      <div class="glass-card">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(236,72,153,0.3),rgba(219,39,119,0.2));">⚡</div>
+          <div>
+            <div class="tool-title">مولد إشارات 1 دقيقة (M1)</div>
+            <div class="tool-subtitle">توليد إشارات متسلسلة بتحكم كامل في الأنماط</div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">🔢 عدد الصفقات</label>
+            <input type="number" id="t7-count" value="100" class="glass-input">
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">🚫 وقت الإيقاف</label>
+            <input type="time" id="t7-endtime" value="15:55" class="glass-input">
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">↕️ الاتجاه</label>
+            <select id="t7-dir" class="glass-input">
+              <option value="random">🔀 عشوائي</option>
+              <option value="call">🟢 CALL فقط</option>
+              <option value="put">🔴 PUT فقط</option>
+              <option value="alt">🔄 تبادلي</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">📈 نمط الفاصل</label>
+            <select id="t7-seq" onchange="t7_updateGaps()" class="glass-input">
+              <option value="custom1">مخصص (+20, +5, +15, +50, +10)</option>
+              <option value="scalping">سكالبينج (+2, +3, +2, +4)</option>
+              <option value="fixed5">ثابت كل 5 دقائق</option>
+              <option value="progressive">تصاعدي +5,+10,+15...</option>
+            </select>
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">📝 صيغة الإشارة</label>
+            <select id="t7-format" class="glass-input" style="font-family:'JetBrains Mono',monospace;font-size:12px;">
+              <option value="M1;{PAIR};{TIME};{DIR}">M1;PAIR;TIME;DIR</option>
+              <option value="{PAIR} • {TIME} ≈ {DIR}">{PAIR} • {TIME} ≈ {DIR}</option>
+              <option value="{PAIR} {TIME} {DIR}">PAIR TIME DIR</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.25);border:1px solid var(--glass-bdr);border-radius:var(--radius-md);padding:14px;margin-bottom:18px;">
+          <label class="input-label">⏱️ فواصل الدقائق النشطة</label>
+          <div id="t7-gaps" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.2);border:1px solid var(--glass-bdr);border-radius:var(--radius-lg);padding:16px;margin-bottom:18px;">
+          <div class="tab-group">
+            <button class="tab-btn active" id="t7-btn-manual" onclick="t7_setMode('manual')">تحديد يدوي</button>
+            <button class="tab-btn" id="t7-btn-random" onclick="t7_setMode('random')">اختيار عشوائي</button>
+          </div>
+          <div id="t7-manual-pairs" class="grid-3">
+            <div class="input-group" style="margin-bottom:0;"><label class="input-label">الزوج الأول</label>
+              <select id="t7-p1" class="glass-input">
+                <option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option>
+                <option>USDCAD</option><option>AUDUSD</option><option>EURJPY</option><option>GBPJPY</option>
+              </select>
+            </div>
+            <div class="input-group" style="margin-bottom:0;"><label class="input-label">الزوج الثاني</label>
+              <select id="t7-p2" class="glass-input">
+                <option>GBPUSD</option><option>EURUSD</option><option>USDJPY</option>
+                <option>USDCAD</option><option>AUDUSD</option>
+              </select>
+            </div>
+            <div class="input-group" style="margin-bottom:0;"><label class="input-label">الزوج الثالث</label>
+              <select id="t7-p3" class="glass-input">
+                <option>USDJPY</option><option>EURUSD</option><option>GBPUSD</option><option>USDCAD</option>
+              </select>
+            </div>
+          </div>
+          <div id="t7-random-pairs" style="display:none;text-align:center;padding:12px;">
+            <span style="color:#c4b5fd;font-weight:700;">✨ سيتم اختيار 3 أزواج عشوائياً عند التوليد</span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div>
+            <label class="input-label">⏰ أوقات البداية (سطر لكل وقت)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;" id="t7-quick-times"></div>
+            <textarea id="t7-starts" class="glass-input" rows="5" placeholder="09:00
+11:30
+14:00"></textarea>
+          </div>
+          <div>
+            <label class="input-label">🔍 معاينة الإشارات المُولَّدة</label>
+            <textarea id="t7-output" class="glass-input" rows="9" readonly placeholder="اضغط توليد لرؤية النتائج..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-pink btn-lg" onclick="t7_generate()"><span>⚡</span> توليد الإشارات</button>
+          <button class="btn btn-emerald" onclick="copyTextarea('t7-output')"><span>📋</span> نسخ النتائج</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- tool8 removed -->
+
+    <!-- ===== TOOL 9: KEY GENERATOR ===== -->
+    <div id="tool9-container" class="tool-panel">
+      <div class="glass-card" style="max-width:500px;margin:0 auto;">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(6,182,212,0.3),rgba(8,145,178,0.2));">🔑</div>
+          <div>
+            <div class="tool-title">مولد المفاتيح</div>
+            <div class="tool-subtitle">توليد مفاتيح KingSignals الآمنة</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">المفتاح السري (Base64)</label>
+          <input type="text" id="t9-secret" class="glass-input" value="TXlLaW5nU2lnbmFsc1NlY3JldDEyMw==">
+        </div>
+        <div class="input-group">
+          <label class="input-label">معرف المستخدم</label>
+          <input type="text" id="t9-uid" class="glass-input" placeholder="مثال: Ahmed123">
+        </div>
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">مدة الصلاحية</label>
+            <input type="number" id="t9-dur" class="glass-input" value="7">
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">الوحدة</label>
+            <select id="t9-unit" class="glass-input">
+              <option value="minutes">دقائق</option>
+              <option value="hours">ساعات</option>
+              <option value="days" selected>أيام</option>
+              <option value="months">أشهر</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-cyan btn-full btn-lg" onclick="t9_generate()">🔐 توليد المفتاح</button>
+
+        <div id="t9-result" style="display:none;margin-top:20px;">
+          <div class="divider"></div>
+          <div class="input-group">
+            <label class="input-label">المفتاح المُولَّد</label>
+            <textarea id="t9-key" class="glass-input" rows="4" readonly></textarea>
+          </div>
+          <button class="btn btn-emerald btn-full" onclick="copyTextarea('t9-key')">📋 نسخ المفتاح</button>
+          <div style="margin-top:10px;font-size:12px;color:var(--text-muted);text-align:center;">
+            ينتهي في: <span id="t9-expiry" style="color:#93c5fd;font-weight:700;"></span>
+          </div>
+        </div>
+
+        <div id="t9-error" style="display:none;margin-top:14px;padding:12px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius-md);color:#fca5a5;text-align:center;font-size:13px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== TOOL 10: CONVERTER ===== -->
+    <div id="tool10-container" class="tool-panel">
+      <div class="glass-card">
+        <div class="tool-header">
+          <div class="tool-icon-wrap" style="background:linear-gradient(135deg,rgba(249,115,22,0.3),rgba(234,88,12,0.2));">🔀</div>
+          <div>
+            <div class="tool-title">محول إشارات التداول</div>
+            <div class="tool-subtitle">تحويل وعكس الإشارات مع ضبط الوقت</div>
+          </div>
+        </div>
+
+        <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:var(--radius-md);padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+          <input type="checkbox" id="t10-add-time" checked style="width:18px;height:18px;accent-color:var(--accent-amber);cursor:pointer;">
+          <label for="t10-add-time" style="color:#fcd34d;font-weight:700;font-size:14px;cursor:pointer;">إضافة 5 ساعات إلى الوقت تلقائياً</label>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">الإشارات المُدخلة</label>
+          <textarea id="t10-input" class="glass-input" rows="7" placeholder="M5;GBPJPY;03:00;PUT ✅¹
+M5;EURUSD;04:30;CALL ✅
+M5;USDCAD;05:15;PUT ✖️"></textarea>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:20px;">
+          <button class="btn btn-blue btn-lg" onclick="t10_convert()"><span>🔄</span> تحويل وعكس</button>
+          <button class="btn btn-violet" onclick="t10_split()"><span>✂️</span> تقسيم CALL/PUT</button>
+          <button class="btn btn-ghost" onclick="pasteClipboard('t10-input')"><span>📎</span> لصق</button>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">الإشارات المحوَّلة</label>
+          <textarea id="t10-output" class="glass-input" rows="7" readonly placeholder="النتائج ستظهر هنا..."></textarea>
+          <button class="btn btn-emerald btn-full" style="margin-top:10px;" onclick="copyTextarea('t10-output')">📋 نسخ</button>
+        </div>
+
+        <div id="t10-split-section" style="display:none;">
+          <div class="divider"></div>
+          <div class="grid-2">
+            <div>
+              <label class="input-label" style="color:#93c5fd;">إشارات CALL 🟢</label>
+              <textarea id="t10-calls" class="glass-input" rows="6" readonly></textarea>
+            </div>
+            <div>
+              <label class="input-label" style="color:#fca5a5;">إشارات PUT 🔴</label>
+              <textarea id="t10-puts" class="glass-input" rows="6" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span id="toast-icon">✓</span>
+  <span id="toast-msg">تم!</span>
+</div>
+
+<!-- Result Feedback -->
+<div id="feedback-popup"></div>
+
+<script>
+// ======================= SIDEBAR MOBILE =======================
+function toggleSidebar() {
+  const sidebar   = document.querySelector('.sidebar');
+  const overlay   = document.getElementById('sidebar-overlay');
+  const hamburger = document.getElementById('hamburger-btn');
+  const isOpen    = sidebar.classList.contains('open');
+  if (isOpen) {
+    closeSidebar();
+  } else {
+    sidebar.classList.add('open');
+    overlay.classList.add('visible');
+    hamburger.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeSidebar() {
+  const sidebar   = document.querySelector('.sidebar');
+  const overlay   = document.getElementById('sidebar-overlay');
+  const hamburger = document.getElementById('hamburger-btn');
+  sidebar.classList.remove('open');
+  overlay.classList.remove('visible');
+  hamburger.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ======================= NAVIGATION =======================
+const allPanels = document.querySelectorAll('.tool-panel');
+const allNavBtns = document.querySelectorAll('.nav-item');
+const welcome = document.getElementById('welcome-screen');
+let t4Inited=false, t6Inited=false, t7Inited=false;
+
+function showTool(id) {
+  allPanels.forEach(p => { p.classList.remove('active'); p.style.display='none'; });
+  if (welcome) welcome.style.display='none';
+  const p = document.getElementById(id+'-container');
+  if (p) { p.style.display='block'; setTimeout(()=>p.classList.add('active'),10); }
+  allNavBtns.forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nav-'+id);
+  if (nb) nb.classList.add('active');
+  if (id==='tool4'&&!t4Inited){t4Inited=true;}
+  if (id==='tool6'&&!t6Inited){t6Inited=true;}
+  if (id==='tool7'&&!t7Inited){t7_init();t7Inited=true;}
+  // إغلاق القائمة الجانبية على الموبايل تلقائياً
+  if (window.innerWidth <= 768) closeSidebar();
+}
+
+// ======================= TOAST =======================
+function showToast(msg, type='success') {
+  const t=document.getElementById('toast');
+  const icons={success:'✓',error:'✗',info:'ℹ'};
+  document.getElementById('toast-icon').textContent=icons[type]||'✓';
+  document.getElementById('toast-msg').textContent=msg;
+  t.className='show '+type;
+  setTimeout(()=>t.className='',2500);
+}
+
+// ======================= UTILS =======================
+function copyTextarea(id) {
+  const el=document.getElementById(id);
+  if (!el||!el.value) return showToast('لا يوجد نص للنسخ!','error');
+  navigator.clipboard.writeText(el.value).then(()=>showToast('تم النسخ! 📋')).catch(()=>{
+    el.select(); document.execCommand('copy'); showToast('تم النسخ! 📋');
+  });
+}
+function copyElement(id) {
+  const el=document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent||el.innerText||'').then(()=>showToast('تم النسخ! 📋'));
+}
+function clearTextarea(id) {
+  const el=document.getElementById(id);
+  if (el) el.value='';
+}
+async function pasteClipboard(id) {
+  try {
+    const text=await navigator.clipboard.readText();
+    document.getElementById(id).value=text;
+    showToast('تم اللصق! 📎');
+  } catch(e) { showToast('فشل اللصق، الصق يدوياً','error'); }
+}
+function rem(id,show) { document.getElementById(id).style.display=show?'block':'none'; }
+
+// ======================= REMINDER BANNER =======================
+(function(){
+  const d=new Date().getDay();
+  if([2,3,5].includes(d)) document.getElementById('reminder-banner').style.display='block';
+})();
+
+// ======================= TOOL 1: M15 =======================
+function tool1_generate() {
+  const pairs=["EURUSD","EURGBP","USDCAD","GBPJPY","GBPUSD","EURJPY","AUDUSD"];
+  const trades=[];
+  let calls=0,puts=0;
+  for (let h=1;h<=15;h++) {
+    for (let m=0;m<60;m+=15) {
+      const p=pairs[Math.floor(Math.random()*pairs.length)];
+      const d=Math.random()<0.5?'CALL':'PUT';
+      if(d==='CALL')calls++;else puts++;
+      trades.push(`M15;${p};${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')};${d}`);
+    }
+  }
+  document.getElementById('tool1-output').value=trades.join('\n');
+  document.getElementById('t1-count').textContent=trades.length;
+  document.getElementById('t1-call').textContent=calls;
+  document.getElementById('t1-put').textContent=puts;
+  document.getElementById('tool1-stats').style.display='grid';
+  showToast(`تم توليد ${trades.length} صفقة! 🎲`);
+}
+
+// ======================= TOOL 2: M5 =======================
+function tool2_generate() {
+  const pairs=["EURUSD","EURGBP","USDCAD","GBPJPY","GBPUSD","EURJPY","AUDUSD"];
+  const trades=[];
+  for (let h=1;h<=15;h++)
+    for (let m=0;m<60;m+=5) {
+      const p=pairs[Math.floor(Math.random()*pairs.length)];
+      const d=Math.random()<0.5?'CALL':'PUT';
+      trades.push(`M5;${p};${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')};${d}`);
+    }
+  const mid=Math.ceil(trades.length/2);
+  document.getElementById('tool2-col1').value=trades.slice(0,mid).join('\n');
+  document.getElementById('tool2-col2').value=trades.slice(mid).join('\n');
+  showToast(`تم توليد ${trades.length} صفقة! 🎲`);
+}
+
+// ======================= TOOL 3: REPORT =======================
+function tool3_generate() {
+  const lines = document.getElementById('tool3-input').value.split('\n');
+  let total=0, profit=0, loss=0, ut=0, dt=0;
+  const re = /(✅|✖️|❌|DT|UT)([¹²³\s]*)?$/;
+
+  lines.forEach(l => {
+    const t = l.trim();
+    if (!t.includes('•') || !t.includes('≈')) return;
+    const m = t.match(re);
+    if (!m) return;
+    total++;
+    const s = m[1];
+    if (s==='✅') profit++;
+    else if (s==='✖️' || s==='❌') loss++;
+    else if (s==='UT') ut++;
+    else if (s==='DT') dt++;
+  });
+
+  const rate = total ? (profit/total*100).toFixed(2) : 0;
+  const today = new Date();
+  today.setDate(today.getDate() - 1); // دائماً اليوم السابق
+  const dayNames = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const monthNames = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const dayName = dayNames[today.getDay()];
+  const dateStr = `${dayName} ${today.getDate()}/${today.getMonth()+1}/${today.getFullYear()}`;
+  const dateStrFull = `${dayName}، ${today.getDate()} ${monthNames[today.getMonth()]} ${today.getFullYear()}`;
+  const hh = String(today.getHours()).padStart(2,'0');
+  const mm = String(today.getMinutes()).padStart(2,'0');
+
+  // Stats cards
+  const statsEl = document.getElementById('tool3-stats');
+  statsEl.innerHTML = `
+    <div class="stat-card blue"><div class="stat-value glow-text">${total}</div><div class="stat-label">إجمالي الصفقات</div></div>
+    <div class="stat-card emerald"><div class="stat-value" style="color:#6ee7b7;">${profit}</div><div class="stat-label">✅ ربح</div></div>
+    <div class="stat-card red"><div class="stat-value" style="color:#fca5a5;">${loss}</div><div class="stat-label">✖️ خسارة</div></div>
+    <div class="stat-card amber"><div class="stat-value" style="color:#fcd34d;">${ut+dt}</div><div class="stat-label">🔄 عكس ترند</div></div>
+  `;
+
+  document.getElementById('tool3-rate').textContent = `${rate}%`;
+  document.getElementById('tool3-bar').style.width = `${rate}%`;
+
+  // Bold helper using Unicode math bold
+  const B = s => [...String(s)].map(c => {
+    const base   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.%';
+    const boldCh = [...'𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵𝟮𝟱'];
+    // simpler approach - just use the char directly
+    const map = {'A':'𝗔','B':'𝗕','C':'𝗖','D':'𝗗','E':'𝗘','F':'𝗙','G':'𝗚','H':'𝗛','I':'𝗜','J':'𝗝','K':'𝗞','L':'𝗟','M':'𝗠','N':'𝗡','O':'𝗢','P':'𝗣','Q':'𝗤','R':'𝗥','S':'𝗦','T':'𝗧','U':'𝗨','V':'𝗩','W':'𝗪','X':'𝗫','Y':'𝗬','Z':'𝗭','a':'𝗮','b':'𝗯','c':'𝗰','d':'𝗱','e':'𝗲','f':'𝗳','g':'𝗴','h':'𝗵','i':'𝗶','j':'𝗷','k':'𝗸','l':'𝗹','m':'𝗺','n':'𝗻','o':'𝗼','p':'𝗽','q':'𝗾','r':'𝗿','s':'𝘀','t':'𝘁','u':'𝘂','v':'𝘃','w':'𝘄','x':'𝘅','y':'𝘆','z':'𝘇','0':'𝟬','1':'𝟭','2':'𝟮','3':'𝟯','4':'𝟰','5':'𝟱','6':'𝟲','7':'𝟳','8':'𝟴','9':'𝟵'};
+    return map[c] || c;
+  }).join('');
+
+  const verdict = Number(rate)>=90?'نسبة نجاح استثنائية 🌟':Number(rate)>=80?'نسبة نجاح ممتازة 🔥':Number(rate)>=70?'نسبة نجاح رائعة ⭐':Number(rate)>=60?'نسبة نجاح جيدة جداً 💪':'أداء متوسط ⚠️';
+  const sep = '━━━━━━━━━━━━━━━━━━';
+
+  // Build the styled post text (Bold for numbers/labels, normal for descriptive text)
+  const reportLines = [
+    `🚀 ${B('تقرير نتائج الإشارات')} – ${B(dateStr)} 🚀`,
+    ``,
+    `${B('📊 إجمالي عدد الصفقات:')} ${B(String(total))} صفقة`,
+    ``,
+    `🔹 ${B('تفاصيل الأداء:')}`,
+    `✅ الصفقات الرابحة: ${B(String(profit))} 🎯`,
+    `✖️ الصفقات الخاسرة: ${B(String(loss))} ❌`,
+    `📊 عكس الاتجاه: ${B(String(ut+dt))} 🔄`,
+    `⚖️ التعادل: ${B('0')} ⚖️`,
+    ``,
+    `🔥 ${B(verdict)} : ${B(rate+'%')} – 🌐☀️ 💪🚀`,
+    ``,
+    `📌 ملاحظة: يتم احتساب نسبة النجاح بناءً على إجمالي عدد الصفقات`,
+    sep,
+    `يوم مميز ونتيجة مميزة كالعادة 💙🔥`,
+    sep,
+    `📢 انضم الآن واستمتع بأقوى الإشارات: @John_506 🚀🔥`,
+  ];
+
+  // Render with visual bold styling in the div
+  const outputEl = document.getElementById('tool3-text-output');
+  outputEl.innerHTML = reportLines.map(line => {
+    if (line === sep) return `<span style="color:var(--text-muted);font-size:13px;">${line}</span>`;
+    if (line === '') return `<span style="display:block;height:4px;"></span>`;
+    return `<span style="display:block;">${line}</span>`;
+  }).join('');
+
+  // Store plain text for copy/image
+  document.getElementById('tool3-text-output').dataset.plain = reportLines.join('\n');
+  document.getElementById('tool3-text-output').dataset.dateStr = dateStrFull;
+  document.getElementById('tool3-text-output').dataset.hhmm = `${hh}:${mm}`;
+  document.getElementById('tool3-text-output').dataset.total = total;
+  document.getElementById('tool3-text-output').dataset.profit = profit;
+  document.getElementById('tool3-text-output').dataset.loss = loss;
+  document.getElementById('tool3-text-output').dataset.trend = ut+dt;
+  document.getElementById('tool3-text-output').dataset.rate = rate;
+  document.getElementById('tool3-text-output').dataset.verdict = verdict;
+
+  document.getElementById('tool3-results').style.display = 'block';
+  showToast('تم توليد التقرير! 📈');
+}
+
+function t3_copyText() {
+  const el = document.getElementById('tool3-text-output');
+  const text = el.dataset.plain || el.innerText;
+  navigator.clipboard.writeText(text).then(() => showToast('تم نسخ نص النشر! 📋'));
+}
+
+async function t3_exportImage() {
+  const el = document.getElementById('tool3-text-output');
+  if (!el.dataset.total) { showToast('ولّد التقرير أولاً!', 'error'); return; }
+
+  const total   = el.dataset.total;
+  const profit  = el.dataset.profit;
+  const loss    = el.dataset.loss;
+  const trend   = el.dataset.trend;
+  const rate    = el.dataset.rate;
+  const verdict = el.dataset.verdict;
+  const dateStrFull = el.dataset.dateStr;
+  const hhmm    = el.dataset.hhmm;
+  const sep     = '━━━━━━━━━━━━━━━━━━━━━━';
+  const rateNum = parseFloat(rate);
+  const barColor = rateNum>=80?'#10b981':rateNum>=60?'#3b82f6':'#f59e0b';
+  const rateColor = rateNum>=80?'#6ee7b7':rateNum>=60?'#93c5fd':'#fcd34d';
+
+  const rows = [
+    { icon:'✅', label:'الصفقات الرابحة', val:profit, color:'#6ee7b7' },
+    { icon:'✖️', label:'الصفقات الخاسرة',  val:loss,   color:'#fca5a5' },
+    { icon:'🔄', label:'عكس الاتجاه',       val:trend,  color:'#fcd34d' },
+    { icon:'⚖️', label:'التعادل',            val:'0',    color:'#94a3b8' },
+  ];
+
+  const canvas = document.getElementById('t3-image-canvas');
+  canvas.innerHTML = `
+  <div style="width:1080px;background:linear-gradient(160deg,#020818 0%,#060d22 50%,#080c20 100%);padding:0;font-family:'Tajawal',sans-serif;direction:rtl;position:relative;overflow:hidden;">
+
+    <!-- background grid -->
+    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.013) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.013) 1px,transparent 1px);background-size:54px 54px;pointer-events:none;"></div>
+    <!-- glow blobs -->
+    <div style="position:absolute;top:-180px;right:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,0.13) 0%,transparent 70%);pointer-events:none;"></div>
+    <div style="position:absolute;bottom:-120px;left:-80px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.09) 0%,transparent 70%);pointer-events:none;"></div>
+
+    <!-- ═══ HEADER ═══ -->
+    <div style="background:linear-gradient(90deg,rgba(99,102,241,0.2),rgba(139,92,246,0.12),rgba(6,182,212,0.06));border-bottom:1px solid rgba(99,102,241,0.22);padding:44px 64px 38px;display:flex;justify-content:space-between;align-items:flex-end;">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:rgba(148,163,184,0.55);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;">📈 تقرير نتائج الإشارات</div>
+        <div style="font-size:34px;font-weight:900;color:#f0f4ff;line-height:1;">🔱 KING TRADING VIP 🔱</div>
+      </div>
+      <div style="text-align:left;">
+        <div style="font-size:30px;font-weight:900;color:#93c5fd;line-height:1.1;">${dateStrFull.split('،')[0]}</div>
+        <div style="font-size:26px;font-weight:700;color:#f0f4ff;">${dateStrFull.split('،')[1]?.trim()||''}</div>
+        <div style="font-size:15px;color:rgba(148,163,184,0.5);margin-top:6px;">⏰ الساعة ${hhmm}</div>
+      </div>
+    </div>
+
+    <!-- ═══ WIN RATE HERO ═══ -->
+    <div style="padding:52px 64px 44px;text-align:center;position:relative;">
+      <div style="font-size:12px;font-weight:700;letter-spacing:4px;color:rgba(148,163,184,0.45);text-transform:uppercase;margin-bottom:18px;">نسبة النجاح الإجمالية</div>
+      <div style="font-size:118px;font-weight:900;line-height:1;color:${rateColor};text-shadow:0 0 60px ${rateColor}55;">${rate}%</div>
+      <!-- progress bar -->
+      <div style="max-width:640px;margin:26px auto 18px;background:rgba(255,255,255,0.06);border-radius:8px;height:12px;overflow:hidden;">
+        <div style="height:100%;width:${Math.min(rateNum,100)}%;background:linear-gradient(90deg,${barColor},${rateColor});border-radius:8px;box-shadow:0 0 12px ${barColor}88;"></div>
+      </div>
+      <div style="font-size:22px;font-weight:800;color:${rateColor};">${verdict}</div>
+    </div>
+
+    <!-- ═══ TOTAL BADGE ═══ -->
+    <div style="margin:0 64px 40px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.22);border-radius:20px;padding:24px 36px;display:flex;align-items:center;justify-content:center;gap:20px;">
+      <span style="font-size:36px;">📊</span>
+      <span style="font-size:20px;color:rgba(148,163,184,0.7);">إجمالي عدد الصفقات</span>
+      <span style="font-size:48px;font-weight:900;color:#93c5fd;">${total}</span>
+      <span style="font-size:20px;color:rgba(148,163,184,0.5);">صفقة</span>
+    </div>
+
+    <!-- ═══ DETAILS ROWS ═══ -->
+    <div style="padding:0 64px 48px;">
+      <div style="font-size:13px;font-weight:700;letter-spacing:2px;color:rgba(148,163,184,0.4);text-transform:uppercase;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.05);">🔹 تفاصيل الأداء</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        ${rows.map(r=>`
+        <div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-right:4px solid ${r.color};border-radius:16px;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <span style="font-size:28px;">${r.icon}</span>
+            <span style="font-size:18px;color:rgba(200,210,230,0.8);font-weight:600;">${r.label}</span>
+          </div>
+          <span style="font-size:40px;font-weight:900;color:${r.color};">${r.val}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- ═══ NOTE ═══ -->
+    <div style="margin:0 64px 44px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:14px;padding:18px 26px;display:flex;gap:12px;align-items:flex-start;">
+      <span style="font-size:18px;flex-shrink:0;margin-top:2px;">📌</span>
+      <span style="font-size:14px;color:rgba(200,210,220,0.65);line-height:1.8;">يتم احتساب نسبة النجاح بناءً على إجمالي عدد الصفقات لضمان دقة التقييم وتحليل الأداء بأعلى مستوى من الاحترافية</span>
+    </div>
+
+    <!-- ═══ FOOTER ═══ -->
+    <div style="background:rgba(0,0,0,0.35);border-top:1px solid rgba(255,255,255,0.05);padding:26px 64px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:16px;font-weight:700;color:rgba(148,163,184,0.5);">يوم مميز ونتيجة مميزة كالعادة 💙🔥</div>
+      <div style="font-size:15px;font-weight:700;color:rgba(99,130,200,0.6);">📢 @John_506</div>
+    </div>
+  </div>`;
+
+  showToast('جاري توليد الصورة... ⏳', 'info');
+  await document.fonts.ready;
+  await new Promise(r => setTimeout(r, 300));
+
+  try {
+    const cvs = await html2canvas(canvas.querySelector('div'), {
+      scale: 2.5,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#020818',
+      logging: false,
+      width: 1080,
+    });
+    const a = document.createElement('a');
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    a.download = `KingTrading_${yesterday.getDate()}-${yesterday.getMonth()+1}-${yesterday.getFullYear()}.png`;
+    a.href = cvs.toDataURL('image/png', 1.0);
+    a.click();
+    showToast('تم تصدير الصورة بجودة عالية! 📸');
+  } catch(e) {
+    console.error(e);
+    showToast('حدث خطأ أثناء التصدير!', 'error');
+  }
+}
+
+// ======================= TOOL 4: BATCH PROCESSOR =======================
+let t4_signals=[], t4_groups={}, t4_ordered=[], t4_pairIdx=0, t4_sigIdx=0;
+
+function tool4_reset() {
+  t4_signals=[]; t4_groups={}; t4_ordered=[]; t4_pairIdx=0; t4_sigIdx=0;
+  document.getElementById('tool4-input').value='';
+  document.getElementById('t4-log-textarea').value='';
+  rem('t4-input-section',true);
+  rem('t4-process-section',false);
+  rem('t4-log-section',false);
+  rem('t4-final-section',false);
+  showToast('تم إعادة التعيين! 🔄');
+}
+
+function tool4_load() {
+  const lines=document.getElementById('tool4-input').value.split('\n');
+  t4_signals=[]; t4_groups={}; t4_ordered=[];
+  lines.map(l=>l.trim()).filter(l=>l).forEach(line=>{
+    const m=line.match(/^([A-Z]{6})/);
+    if(!m) return;
+    const pair=m[1];
+    const sig={original:line,result:null};
+    t4_signals.push(sig);
+    if(!t4_groups[pair]){t4_groups[pair]=[];t4_ordered.push(pair);}
+    t4_groups[pair].push(sig);
+  });
+  if(!t4_signals.length){
+    t4_showModal('خطأ','لم يتم العثور على إشارات صالحة. تأكد أن كل سطر يبدأ بزوج العملات (مثل EURUSD).');
+    return;
+  }
+  t4_pairIdx=0; t4_sigIdx=0;
+  rem('t4-input-section',false);
+  rem('t4-process-section',true);
+  t4_updateDisplay();
+  showToast(`تم تحميل ${t4_signals.length} إشارة! ✅`);
+}
+
+function t4_curSig() {
+  if(t4_pairIdx>=t4_ordered.length) return null;
+  const arr=t4_groups[t4_ordered[t4_pairIdx]];
+  return arr&&t4_sigIdx<arr.length?arr[t4_sigIdx]:null;
+}
+
+function t4_apply(result) {
+  const sig=t4_curSig(); if(!sig) return;
+  sig.result=result;
+  const feedback=document.getElementById('tool4-resultFeedback');
+  feedback.textContent=result;
+  feedback.className='show';
+  setTimeout(()=>feedback.className='',600);
+  t4_updateLog();
+  setTimeout(t4_advance,500);
+}
+
+function t4_skip() { t4_apply('[...]'); }
+
+function t4_advance() {
+  if(t4_pairIdx>=t4_ordered.length) return;
+  t4_sigIdx++;
+  const arr=t4_groups[t4_ordered[t4_pairIdx]];
+  if(arr&&t4_sigIdx>=arr.length) {
+    t4_pairIdx++; t4_sigIdx=0;
+    if(t4_pairIdx<t4_ordered.length)
+      t4_showModal('انتهى الزوج',`ننتقل الآن إلى ${t4_ordered[t4_pairIdx]}`);
+  }
+  t4_updateDisplay();
+}
+
+function t4_updateLog() {
+  let wins=0,text='',done=0;
+  t4_signals.forEach(s=>{
+    if(s.result!==null){done++;
+      const disp=s.result==='[...]'?'[يدوي]':s.result;
+      if(['✅¹','✅','✅²'].includes(s.result)) wins++;
+      text+=s.original.replace(/≈$/,`≈${disp}`)+'\n';
+    }
+  });
+  const manual=t4_signals.filter(s=>s.result==='[...]').length;
+  const evaluated=done-manual;
+  const rate=evaluated>0?(wins/evaluated*100).toFixed(1):0;
+  document.getElementById('t4-log-textarea').value=text;
+  document.getElementById('t4-running-stats').innerHTML=`
+    <div class="stat-card emerald"><div class="stat-value" style="color:#6ee7b7;font-size:22px;">${done}</div><div class="stat-label">مكتملة</div></div>
+    <div class="stat-card blue"><div class="stat-value glow-text;font-size:22px;">${rate}%</div><div class="stat-label">نسبة النجاح</div></div>
+  `;
+  rem('t4-log-section',done>0);
+}
+
+function t4_updateDisplay() {
+  const sig=t4_curSig();
+  if(!sig) {
+    rem('t4-process-section',false);
+    t4_generateFinal();
+    return;
+  }
+  const pair=t4_ordered[t4_pairIdx];
+  const arr=t4_groups[pair];
+  document.getElementById('t4-signal-text').textContent=sig.original;
+  document.getElementById('t4-pair-info').textContent=pair;
+  document.getElementById('t4-index').textContent=`${t4_pairIdx+1}/${t4_ordered.length} أزواج — إشارة ${t4_sigIdx+1}`;
+  document.getElementById('t4-total').textContent=arr.length;
+  t4_updateLog();
+}
+
+function t4_generateFinal() {
+  let text='',wins=0;
+  const total=t4_signals.length;
+  t4_signals.forEach(s=>{
+    const disp=s.result==='[...]'?'[يدوي]':(s.result||'—');
+    if(['✅¹','✅','✅²'].includes(s.result)) wins++;
+    text+=s.original.replace(/≈$/,`≈${disp}`)+'\n';
+  });
+  const manual=t4_signals.filter(s=>s.result==='[...]').length;
+  const evaluated=total-manual;
+  const rate=evaluated>0?(wins/evaluated*100).toFixed(1):0;
+  const now=new Date().toLocaleString('ar-EG');
+  const summary=`— تقرير الإشارات (${now}) —\nالإجمالي: ${total} | تقييم: ${evaluated} | ناجحة: ${wins} | يدوي: ${manual}\nنسبة النجاح: ${rate}%\n\n`;
+  document.getElementById('t4-final-textarea').value=summary+text;
+  document.getElementById('t4-final-rate').textContent=`${rate}%`;
+  rem('t4-final-section',true);
+  rem('t4-log-section',false);
+  rem('t4-process-section',false);
+}
+
+function t4_showModal(title,body){
+  document.getElementById('t4-modal-title').textContent=title;
+  document.getElementById('t4-modal-body').textContent=body;
+  document.getElementById('t4-modal').classList.add('active');
+}
+
+// ======================= TOOL 5: FILTER =======================
+function t5_extract(line) {
+  const t=line.trim();
+  if(!/✅\s?¹/.test(t)) return null;
+  if(!/(CALL|PUT|UP|DOWN)/i.test(t)) return null;
+  const pm=t.match(/([A-Z]{6,7}(?:-OTC)?)/i);
+  const tm=t.match(/(\d{2}:\d{2})/);
+  if(!pm||!tm) return null;
+  let pair=pm[1].toUpperCase();
+  let otc='';
+  if(pair.includes('-OTC')){otc=' (otc)';pair=pair.replace('-OTC','');}
+  return {pair,time:tm[1],otc,original:t};
+}
+function tool5_filterFormatted() {
+  const lines=document.getElementById('tool5-input').value.split('\n');
+  const results=[],seen=new Set();
+  lines.forEach(l=>{
+    if(!l.trim()) return;
+    const d=t5_extract(l); if(!d) return;
+    const [h,m]=d.time.split(':');
+    const nh=(parseInt(h)+5)%24;
+    const nt=`${String(nh).padStart(2,'0')}:${m}`;
+    const key=`${d.pair}${d.otc}_${nt}`;
+    if(seen.has(key)) return; seen.add(key);
+    results.push({display:`${d.pair}${d.otc} • ${nt} ≈`,sort:nh*60+parseInt(m)});
+  });
+  results.sort((a,b)=>a.sort-b.sort);
+  if(results.length){
+    document.getElementById('tool5-out1').value=results.map(r=>r.display).join('\n');
+    document.getElementById('tool5-out1-wrap').style.display='block';
+    showToast(`${results.length} صفقة ✅¹ تم استخلاصها!`);
+  } else {
+    document.getElementById('tool5-out1-wrap').style.display='none';
+    showToast('لم يتم العثور على صفقات ✅¹','error');
+  }
+}
+function tool5_filterSimple() {
+  const lines=document.getElementById('tool5-input').value.split('\n');
+  const results=[],seen=new Set();
+  lines.forEach(l=>{
+    if(!l.trim()) return;
+    const d=t5_extract(l); if(!d) return;
+    const key=`${d.pair}_${d.time}`;
+    if(seen.has(key)) return; seen.add(key);
+    results.push(d.original);
+  });
+  if(results.length){
+    document.getElementById('tool5-out2').value=results.join('\n');
+    document.getElementById('tool5-out2-wrap').style.display='block';
+    showToast(`${results.length} صفقة ✅¹ تم استخلاصها!`);
+  } else {
+    document.getElementById('tool5-out2-wrap').style.display='none';
+    showToast('لم يتم العثور على صفقات ✅¹','error');
+  }
+}
+
+// ======================= TOOL 6: STRATEGY ANALYZER =======================
+const T6_STRATEGIES=[
+  {id:'s1',title:'USDCAD • عند xx:10',filter:s=>s.pair==='USDCAD'&&s.min===10},
+  {id:'s2',title:'AUDUSD • عند xx:10',filter:s=>s.pair==='AUDUSD'&&s.min===10},
+  {id:'s3',title:'EURJPY • عند xx:40',filter:s=>s.pair==='EURJPY'&&s.min===40},
+  {id:'s4',title:'EURJPY • طوكيو (00-08)',filter:s=>s.pair==='EURJPY'&&s.hr<8},
+  {id:'s5',title:'EURUSD • عند xx:40',filter:s=>s.pair==='EURUSD'&&s.min===40},
+  {id:'s6',title:'JPY • جلسة طوكيو',filter:s=>s.pair&&s.pair.endsWith('JPY')&&s.hr<8},
+  {id:'s7',title:'EURUSD • الساعة 11',filter:s=>s.pair==='EURUSD'&&s.hr===11},
+  {id:'s8',title:'EURJPY • xx:40-49',filter:s=>s.pair==='EURJPY'&&s.min>=40&&s.min<=49},
+  {id:'s9',title:'GBPJPY • جلسة لندن',filter:s=>s.pair==='GBPJPY'&&s.hr>=8&&s.hr<12},
+  {id:'s10',title:'USDCAD • نيويورك',filter:s=>s.pair==='USDCAD'&&s.hr>=13&&s.hr<17},
+];
+let t6_signals=[];
+
+function t6_parseSignal(raw) {
+  const m=raw.trim().match(/^([A-Z]{6}) • (\d{2}):(\d{2}) ≈?(.*)$/);
+  if(!m) return null;
+  const res=m[4].trim().toUpperCase();
+  const isWin=res==='✅'||res==='✅¹'||res==='✅1'||res==='✅²'||res==='✅2';
+  const isLoss=res==='✖️'||res==='X'||res==='DT'||res==='❌';
+  return {pair:m[1],hr:parseInt(m[2]),min:parseInt(m[3]),result:res,isWin,isLoss,raw};
+}
+
+function tool6_loadFiles() {
+  const files=document.getElementById('tool6-file').files;
+  if(!files.length) return showToast('اختر ملفاً أولاً!','error');
+  let combined=''; let read=0;
+  Array.from(files).forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{combined+=e.target.result+'\n\n';read++;
+      if(read===files.length){document.getElementById('tool6-input').value=combined;showToast(`تم تحميل ${files.length} ملف!`);}
+    };
+    r.readAsText(f);
+  });
+}
+
+function tool6_analyze() {
+  const text=document.getElementById('tool6-input').value;
+  const matches=text.match(/^[A-Z]{6} • \d{2}:\d{2}.*$/gm)||[];
+  if(!matches.length){
+    const m=document.getElementById('tool6-msg');
+    m.textContent='لم يتم العثور على إشارات بتنسيق صحيح (EURUSD • HH:MM ≈)';
+    m.style.cssText='display:block;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:12px;border-radius:12px;text-align:center;font-weight:700;margin-bottom:18px;';
+    return;
+  }
+  t6_signals=matches.map(t6_parseSignal).filter(Boolean);
+  const m=document.getElementById('tool6-msg');
+  m.textContent=`✅ تم تحليل ${t6_signals.length} إشارة بنجاح`;
+  m.style.cssText='display:block;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;padding:12px;border-radius:12px;text-align:center;font-weight:700;margin-bottom:18px;';
+  buildStrategyGrid();
+  document.getElementById('tool6-results').style.display='block';
+}
+
+function buildStrategyGrid() {
+  const grid=document.getElementById('tool6-grid');
+  grid.innerHTML='';
+  const ranked=[];
+  T6_STRATEGIES.forEach(s=>{
+    const filtered=t6_signals.filter(s.filter);
+    const wins=filtered.filter(x=>x.isWin).length;
+    const losses=filtered.filter(x=>x.isLoss).length;
+    const total=wins+losses;
+    const rate=total>0?(wins/total*100):0;
+    const card=document.createElement('div');
+    card.className='strategy-card';
+    card.id=s.id;
+    const rateColor=rate>=70?'#6ee7b7':rate>=50?'#fcd34d':'#fca5a5';
+    card.innerHTML=`
+      <div style="font-size:14px;font-weight:800;color:var(--text-primary);margin-bottom:10px;text-align:center;">${s.title}</div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+        <span class="badge badge-blue">📊 ${filtered.length} إشارة</span>
+        ${total>0?`<span class="badge badge-green">✅ ${wins}</span><span class="badge badge-red">✖️ ${losses}</span>`:''}
+      </div>
+      ${total>0?`<div style="text-align:center;font-size:20px;font-weight:900;color:${rateColor};margin-bottom:6px;">${rate.toFixed(1)}%</div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${rate}%;background:${rate>=70?'#10b981':rate>=50?'#f59e0b':'#ef4444'};"></div></div>`:'<div style="text-align:center;color:var(--text-muted);font-size:12px;">لا توجد نتائج</div>'}
+      <textarea readonly class="glass-input" rows="4" style="margin-top:10px;font-size:11px;">${filtered.map(x=>x.raw).join('\n')}</textarea>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button onclick="copyStratText('${s.id}')" class="btn btn-emerald btn-sm" style="flex:1;">نسخ</button>
+        <button onclick="showLosses('${s.id}')" class="btn btn-amber btn-sm" style="flex:1;">الخسائر</button>
+      </div>
+    `;
+    grid.appendChild(card);
+    if(total>=3) ranked.push({id:s.id,rate,total,card});
+  });
+  ranked.sort((a,b)=>b.rate-a.rate||b.total-a.total);
+  if(ranked[0]) ranked[0].card.classList.add('rank-1');
+  if(ranked[1]) ranked[1].card.classList.add('rank-2');
+  if(ranked[2]) ranked[2].card.classList.add('rank-3');
+}
+
+function copyStratText(id) {
+  const card=document.getElementById(id);
+  if(!card) return;
+  const ta=card.querySelector('textarea');
+  if(ta) { navigator.clipboard.writeText(ta.value).then(()=>showToast('تم النسخ! 📋')); }
+}
+
+function showLosses(stratId) {
+  const strat=T6_STRATEGIES.find(s=>s.id===stratId); if(!strat) return;
+  const losses=t6_signals.filter(s=>strat.filter(s)&&(s.isLoss||s.result==='UT'));
+  const modal=document.getElementById('tool6-modal');
+  document.getElementById('tool6-modal-title').textContent=`خسائر: ${strat.title}`;
+  document.getElementById('tool6-modal-body').innerHTML=losses.length===0
+    ?'<div style="text-align:center;color:#6ee7b7;padding:20px;">🎉 لا توجد خسائر!</div>'
+    :`<textarea class="glass-input" rows="10" readonly>${losses.map(s=>s.raw).join('\n')}</textarea>`;
+  modal.classList.add('active');
+}
+
+// ======================= TOOL 7: M1 GENERATOR =======================
+const T7_PATTERNS={
+  custom1:[20,5,15,50,10],
+  scalping:[2,3,2,4],
+  fixed5:[5],
+  progressive:[5,10,15,20,25]
+};
+let t7_selectedGaps=new Set();
+let t7_signals=[];
+let t7_mode='manual';
+
+function t7_init() {
+  t7_buildQuickTimes();
+  t7_updateGaps();
+  // default start times
+  const defaults=['01:00','01:20','01:25','01:40','01:30','02:00'];
+  document.getElementById('t7-starts').value=defaults.join('\n');
+}
+
+function t7_buildQuickTimes() {
+  const c=document.getElementById('t7-quick-times');
+  const times=[];
+  for(let h=1;h<=2;h++) for(let m=0;m<60;m+=10){
+    if(h===2&&m>30) continue;
+    times.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`);
+  }
+  c.innerHTML='';
+  times.forEach(t=>{
+    const btn=document.createElement('button');
+    btn.textContent=t;
+    btn.className='btn btn-ghost btn-sm';
+    btn.style.padding='4px 10px';
+    btn.onclick=()=>{
+      const ta=document.getElementById('t7-starts');
+      let arr=ta.value.split('\n').map(x=>x.trim()).filter(x=>x);
+      if(arr.includes(t)){showToast(`${t} موجود مسبقاً`,'info');return;}
+      arr.push(t);arr.sort();
+      ta.value=arr.join('\n');
+      showToast(`تمت إضافة ${t}`);
+    };
+    c.appendChild(btn);
+  });
+}
+
+function t7_updateGaps() {
+  const seq=document.getElementById('t7-seq').value;
+  const gaps=T7_PATTERNS[seq]||[5];
+  const uniq=[...new Set(gaps)].sort((a,b)=>a-b);
+  t7_selectedGaps=new Set(uniq);
+  const c=document.getElementById('t7-gaps');
+  c.innerHTML='';
+  uniq.forEach(g=>{
+    const btn=document.createElement('button');
+    btn.textContent=`+${g} د`;
+    btn.className='btn btn-pink btn-sm';
+    btn.setAttribute('data-gap',g);
+    btn.onclick=()=>{
+      if(t7_selectedGaps.has(g)){
+        if(t7_selectedGaps.size<=1){showToast('يجب ترك فاصل واحد على الأقل!','error');return;}
+        t7_selectedGaps.delete(g);
+        btn.className='btn btn-ghost btn-sm';
+      } else {
+        t7_selectedGaps.add(g);
+        btn.className='btn btn-pink btn-sm';
+      }
+      t7_renderOutput();
+    };
+    c.appendChild(btn);
+  });
+}
+
+function t7_setMode(mode) {
+  t7_mode=mode;
+  document.getElementById('t7-manual-pairs').style.display=mode==='manual'?'grid':'none';
+  document.getElementById('t7-random-pairs').style.display=mode==='random'?'block':'none';
+  document.getElementById('t7-btn-manual').classList.toggle('active',mode==='manual');
+  document.getElementById('t7-btn-random').classList.toggle('active',mode==='random');
+}
+
+function t7_getDir(mode,alt){
+  if(mode==='call') return 'CALL';
+  if(mode==='put')  return 'PUT';
+  if(mode==='alt')  return alt?'CALL':'PUT';
+  return Math.random()>0.5?'CALL':'PUT';
+}
+
+function t7_fmtSig(fmt,pair,d,dir){
+  const hh=String(d.getHours()).padStart(2,'0');
+  const mm=String(d.getMinutes()).padStart(2,'0');
+  return fmt.replace('{PAIR}',pair).replace('{TIME}',`${hh}:${mm}`).replace('{DIR}',dir);
+}
+
+function t7_generate() {
+  const starts=document.getElementById('t7-starts').value.split('\n').map(s=>s.trim()).filter(s=>/^\d{2}:\d{2}$/.test(s));
+  const count=parseInt(document.getElementById('t7-count').value)||100;
+  const endStr=document.getElementById('t7-endtime').value;
+  const seqKey=document.getElementById('t7-seq').value;
+  const dirMode=document.getElementById('t7-dir').value;
+  const fmt=document.getElementById('t7-format').value;
+  if(!starts.length) return showToast('أضف وقت بداية واحداً على الأقل!','error');
+
+  const [eH,eM]=endStr.split(':').map(Number);
+  const endMins=eH*60+eM;
+  const gaps=T7_PATTERNS[seqKey]||[5];
+
+  let pairs;
+  if(t7_mode==='manual'){
+    pairs=[document.getElementById('t7-p1').value,document.getElementById('t7-p2').value,document.getElementById('t7-p3').value];
+  } else {
+    const pool=["EURUSD","GBPUSD","USDJPY","USDCAD","AUDUSD","EURJPY","GBPJPY","NZDUSD","EURGBP"];
+    const avail=[...pool];pairs=[];
+    while(pairs.length<3&&avail.length>0) pairs.push(avail.splice(Math.floor(Math.random()*avail.length),1)[0]);
+  }
+
+  t7_signals=[];
+  let totalGen=0;
+
+  starts.forEach(s=>{
+    const [sh,sm]=s.split(':').map(Number);
+    const cur=new Date(); cur.setHours(sh,sm,0,0);
+    let altCall=true,gapIdx=0,prev=new Date(cur);
+    t7_signals.push({line:`────── بداية @ ${s} ──────`,gap:-1});
+
+    for(let i=0;i<count;i++){
+      const curMins=cur.getHours()*60+cur.getMinutes();
+      if(curMins>endMins){t7_signals.push({line:`⛔ توقف عند ${endStr}`,gap:-1});break;}
+      const pair=pairs[Math.floor(Math.random()*pairs.length)];
+      const dir=t7_getDir(dirMode,altCall);
+      if(dirMode==='alt') altCall=!altCall;
+      const raw=t7_fmtSig(fmt,pair,cur,dir);
+      const gap=i===0?0:Math.round((cur-prev)/60000);
+      t7_signals.push({line:i===0?`+0  | ${raw}`:`+${String(gap).padStart(2)}  | ${raw}`,gap,rawSignal:raw});
+      prev=new Date(cur); totalGen++;
+      if(i<count-1){cur.setMinutes(cur.getMinutes()+gaps[gapIdx%gaps.length]);gapIdx++;}
+    }
+  });
+
+  t7_renderOutput();
+  showToast(`تم توليد ${totalGen} إشارة! ⚡`);
+}
+
+function t7_renderOutput() {
+  const filtered=t7_signals.filter(s=>s.gap===-1||s.gap===0||t7_selectedGaps.has(s.gap));
+  document.getElementById('t7-output').value=filtered.map(s=>s.line).join('\n');
+}
+
+// tool8 removed
+
+// ======================= TOOL 9: KEY GENERATOR =======================
+function t9_generate() {
+  const secretB64=document.getElementById('t9-secret').value.trim();
+  const uid=document.getElementById('t9-uid').value.trim();
+  const dur=parseInt(document.getElementById('t9-dur').value);
+  const unit=document.getElementById('t9-unit').value;
+  const errEl=document.getElementById('t9-error');
+  const resEl=document.getElementById('t9-result');
+  errEl.style.display='none'; resEl.style.display='none';
+
+  if(!secretB64||!uid||isNaN(dur)||dur<=0){
+    errEl.textContent='يرجى ملء جميع الحقول بشكل صحيح';
+    errEl.style.display='block'; return;
+  }
+
+  let secret;
+  try { secret=atob(secretB64); } catch(e){
+    errEl.textContent='المفتاح السري (Base64) غير صالح';
+    errEl.style.display='block'; return;
+  }
+
+  const now=Date.now();
+  const MS={minutes:60000,hours:3600000,days:86400000,months:2592000000};
+  const exp=now+dur*(MS[unit]||86400000);
+  const expStr=String(exp);
+  const hash=sha256(`${uid}::${expStr}::${secret}`);
+  const key=`${uid}::${expStr}::${hash}`;
+
+  document.getElementById('t9-key').value=key;
+  document.getElementById('t9-expiry').textContent=new Date(exp).toLocaleString('ar-EG');
+  resEl.style.display='block';
+  showToast('تم توليد المفتاح! 🔑');
+}
+
+// ======================= TOOL 10: CONVERTER =======================
+let t10_converted=[];
+
+function t10_convert() {
+  const lines=document.getElementById('t10-input').value.split('\n');
+  const addTime=document.getElementById('t10-add-time').checked;
+  t10_converted=[];
+
+  lines.forEach(l=>{
+    const t=l.trim(); if(!t) return;
+    const parts=t.split(';');
+    if(parts.length>=4){
+      const pair=parts[1].trim();
+      const time=parts[2].trim();
+      const action=parts[3].trim().split(/\s+/)[0];
+      const newAction=action.toUpperCase().includes('PUT')?'CALL':action.toUpperCase().includes('CALL')?'PUT':action;
+      let newTime=time;
+      if(addTime){
+        const [h,m]=time.split(':');
+        const nh=(parseInt(h)+5)%24;
+        newTime=`${String(nh).padStart(2,'0')}:${m}`;
+      }
+      t10_converted.push(`${pair} • ${newTime} ${newAction}`);
+    }
+  });
+
+  document.getElementById('t10-output').value=t10_converted.join('\n');
+  document.getElementById('t10-split-section').style.display='none';
+  if(t10_converted.length) showToast(`تم تحويل ${t10_converted.length} إشارة! 🔀`);
+  else showToast('لم يتم العثور على إشارات بتنسيق M;PAIR;TIME;DIR','error');
+}
+
+function t10_split() {
+  if(!t10_converted.length){showToast('حوّل الإشارات أولاً!','error');return;}
+  const calls=t10_converted.filter(s=>s.toUpperCase().includes('CALL'));
+  const puts=t10_converted.filter(s=>s.toUpperCase().includes('PUT'));
+  document.getElementById('t10-calls').value=calls.join('\n');
+  document.getElementById('t10-puts').value=puts.join('\n');
+  document.getElementById('t10-split-section').style.display='block';
+  showToast(`CALL: ${calls.length} | PUT: ${puts.length} ✂️`);
+}
+
+// ======================= SWIPE TO CLOSE SIDEBAR =======================
+(function(){
+  let startX = 0;
+  document.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].clientX - startX;
+    const sidebar = document.querySelector('.sidebar');
+    // سحب لليسار (بعيد عن القائمة) يغلق
+    if (sidebar.classList.contains('open') && diff < -60) closeSidebar();
+    // سحب لليمين من حافة الشاشة يفتح
+    if (!sidebar.classList.contains('open') && startX < 30 && diff > 60) toggleSidebar();
+  }, {passive:true});
+
+  // إغلاق تلقائي لو الشاشة كبرت
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) {
+      document.querySelector('.sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('visible');
+      document.getElementById('hamburger-btn').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+})();
+</script>
+</body>
+</html>
